@@ -3,18 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CYBER_CHRONO // TECHNO POMODORO</title>
-  
+  <title>CYBER_CHRONO｜ポモドーロタイマー＆科学的集中力ガイド</title>
+  <meta name="description" content="無料・登録不要で使えるサイバーHUDデザインの高機能ポモドーロタイマー（25/5・50/10・15/3プリセット、長休憩、完了タスク履歴対応）と、脳科学・心理学に基づく集中力向上ガイドを提供しています。">
+  <link rel="canonical" href="https://acky-volley.github.io/">
+  <meta property="og:title" content="CYBER_CHRONO｜ポモドーロタイマー＆科学的集中力ガイド">
+  <meta property="og:description" content="25/5・50/10・15/3プリセット＆完了タスク記録機能付きポモドーロタイマーと、ディープワーク実践ガイド。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://acky-volley.github.io/">
+
   <!-- Google Fonts: Orbitron & Share Tech Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  
-  <!-- ============================================================
-       GOOGLE ADSENSE スクリプトタグ (審査用・広告配信)
-       ============================================================ -->
+
+  <!-- Google AdSense スクリプトタグ -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7377571622123574"
        crossorigin="anonymous"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CYBER_CHRONO",
+    "url": "https://acky-volley.github.io/",
+    "description": "ポモドーロ・テクニック実践用の無料Webタイマー（25/5・50/10・15/3プリセット・長休憩・タスク履歴機能搭載）および科学的集中力ガイド",
+    "applicationCategory": "ProductivityApplication",
+    "operatingSystem": "Web Browser",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "JPY"
+    }
+  }
+  </script>
 
   <link rel="stylesheet" href="style.css">
 </head>
@@ -26,6 +47,18 @@
 
   <!-- 全体ラッパー -->
   <div class="app-wrapper">
+    <!-- グローバルナビゲーション -->
+    <nav class="site-nav" aria-label="メインナビゲーション">
+      <a href="index.html" class="site-nav-brand">CYBER_CHRONO</a>
+      <div class="site-nav-links">
+        <a href="index.html" class="active">TIMER</a>
+        <a href="guides.html">GUIDES</a>
+        <a href="about.html">ABOUT</a>
+        <a href="contact.html">CONTACT</a>
+        <a href="privacy.html">PRIVACY</a>
+      </div>
+    </nav>
+
     <!-- メインHUDコンテナ -->
     <main class="hud-frame">
       <!-- ヘッダー装飾 -->
@@ -33,7 +66,7 @@
         <div class="hud-id">SYS.LOC // TERMINAL-01</div>
         <div class="hud-title-wrap">
           <h1 class="hud-title" data-text="CYBER_CHRONO">CYBER_CHRONO</h1>
-          <span class="sub-title">QUANTUM FOCUS ENGINE v2.5</span>
+          <span class="sub-title">QUANTUM FOCUS ENGINE v3.0</span>
         </div>
         <div class="hud-status-badge">
           <span class="status-indicator"></span>
@@ -44,19 +77,33 @@
       <!-- ミッション（タスク目標）入力エリア -->
       <section class="mission-bar">
         <div class="mission-label">TARGET MISSION:</div>
-        <input type="text" id="missionInput" placeholder="ENTER CURRENT MISSION OBJECTIVE..." spellcheck="false" autocomplete="off">
-        <button id="missionClearBtn" title="Clear Mission" class="icon-btn">&times;</button>
+        <input type="text" id="missionInput" placeholder="このセッションで終わらせる作業を入力..." spellcheck="false" autocomplete="off">
+        <button id="missionClearBtn" title="Clear Mission" class="icon-btn" aria-label="タスクをクリア">&times;</button>
+      </section>
+
+      <!-- プリセット選択バー -->
+      <section class="preset-bar" aria-label="時間プリセット選択">
+        <span class="preset-label">INTERVAL PRESET:</span>
+        <div class="preset-buttons">
+          <button type="button" class="preset-btn active" data-preset="standard">25/5 STANDARD</button>
+          <button type="button" class="preset-btn" data-preset="deep">50/10 DEEP WORK</button>
+          <button type="button" class="preset-btn" data-preset="sprint">15/3 SPRINT</button>
+        </div>
       </section>
 
       <!-- モード切り替えタブ -->
-      <nav class="mode-selector">
+      <nav class="mode-selector" aria-label="タイマーモード">
         <button id="modeWorkBtn" class="mode-tab active" data-mode="work">
           <span class="tab-glitch"></span>
-          <span class="tab-text">FOCUS [25M]</span>
+          <span class="tab-text" id="workTabLabel">FOCUS [25M]</span>
         </button>
         <button id="modeBreakBtn" class="mode-tab" data-mode="break">
           <span class="tab-glitch"></span>
-          <span class="tab-text">REST [05M]</span>
+          <span class="tab-text" id="breakTabLabel">REST [05M]</span>
+        </button>
+        <button id="modeLongBreakBtn" class="mode-tab" data-mode="longBreak">
+          <span class="tab-glitch"></span>
+          <span class="tab-text" id="longBreakTabLabel">LONG [15M]</span>
         </button>
       </nav>
 
@@ -69,7 +116,7 @@
 
         <!-- 円形HUDゲージ -->
         <div class="gauge-container">
-          <svg class="progress-ring" viewBox="0 0 320 320">
+          <svg class="progress-ring" viewBox="0 0 320 320" role="img" aria-label="残り時間プログレスリング">
             <defs>
               <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#00f3ff"/>
@@ -88,11 +135,8 @@
                 </feMerge>
               </filter>
             </defs>
-            <!-- 背景リング -->
             <circle class="ring-bg" cx="160" cy="160" r="140" />
-            <!-- 目盛りリング -->
             <circle class="ring-ticks" cx="160" cy="160" r="140" stroke-dasharray="2 12" />
-            <!-- 動的プログレスバー -->
             <circle id="progressCircle" class="ring-progress" cx="160" cy="160" r="140" filter="url(#neonGlow)" />
           </svg>
 
@@ -111,10 +155,8 @@
           <span>COMPLETED SESSIONS:</span>
           <span class="session-count-val" id="sessionCount">00</span>
         </div>
-        <div class="session-dots" id="sessionDots" title="Current cycle (4 sessions per cycle)">
-          <!-- JSで4つのドットスロットを動的レンダリング -->
-        </div>
-        <button id="resetSessionsBtn" class="reset-sessions-btn" title="Reset Session Count">[RESET COUNT]</button>
+        <div class="session-dots" id="sessionDots" title="4セッションで長休憩を自動提案"></div>
+        <button id="resetSessionsBtn" class="reset-sessions-btn" title="カウントをリセット">[RESET COUNT]</button>
       </section>
 
       <!-- コントロールボタン群 -->
@@ -123,24 +165,33 @@
           <span class="btn-cut"></span>
           <span class="btn-text" id="startPauseText">INITIALIZE</span>
         </button>
-        <button id="skipBtn" class="cyber-btn" title="Skip to next phase">
+        <button id="skipBtn" class="cyber-btn" title="次のフェーズへスキップ">
           <span class="btn-cut"></span>
           <span class="btn-text">SKIP &gt;&gt;</span>
         </button>
-        <button id="resetTimerBtn" class="cyber-btn" title="Reset current timer">
+        <button id="resetTimerBtn" class="cyber-btn" title="現在のタイマーをリセット">
           <span class="btn-cut"></span>
           <span class="btn-text">REBOOT</span>
         </button>
       </section>
 
+      <!-- 完了ミッションログ -->
+      <section class="mission-log-panel" aria-label="完了セッション履歴">
+        <div class="mission-log-header">
+          <span>// COMPLETED MISSION LOG (LOCAL)</span>
+          <button id="clearLogBtn" class="reset-sessions-btn" title="履歴を消去">[CLEAR LOG]</button>
+        </div>
+        <ul class="mission-log-list" id="missionLogList"></ul>
+      </section>
+
       <!-- フッター・設定＆ステータスバー -->
       <footer class="hud-footer">
         <div class="footer-left">
-          <button id="soundToggleBtn" class="toggle-btn active" title="Toggle Sound FX">
+          <button id="soundToggleBtn" class="toggle-btn active" title="効果音のオン・オフ">
             AUDIO: <span id="soundStatusText">ON</span>
           </button>
-          <button id="autoSwitchToggleBtn" class="toggle-btn" title="Automatically start next timer">
-            AUTO-SEQ: <span id="autoSwitchStatusText">OFF</span>
+          <button id="autoSwitchToggleBtn" class="toggle-btn active" title="作業と休憩の自動切り替え">
+            AUTO-SEQ: <span id="autoSwitchStatusText">ON</span>
           </button>
         </div>
 
@@ -149,221 +200,127 @@
         </div>
 
         <div class="footer-right">
-          <!-- クイックテストボタン（動作確認用: 10秒/5秒に切り替え） -->
-          <button id="quickTestBtn" class="toggle-btn" title="Switch to 10s work / 5s break for rapid testing">
-            TEST: <span id="testModeStatusText">OFF</span>
-          </button>
-          <a href="about.html" class="policy-link-btn" title="About CYBER_CHRONO">[ABOUT]</a>
-          <a href="privacy.html" class="policy-link-btn" title="Google AdSense Privacy Policy">[PRIVACY POLICY]</a>
+          <a href="guides.html" class="policy-link-btn">[GUIDES]</a>
+          <a href="contact.html" class="policy-link-btn">[CONTACT]</a>
         </div>
       </footer>
     </main>
 
-    <!-- ============================================================
-         GOOGLE ADSENSE 広告スロット（サイバーHUD調）
-         審査通過後に有効化。審査中はheadの自動広告コードで審査を実施
-         ============================================================ -->
-    <!--
-    <aside class="ad-container" id="adContainer">
-      <div class="ad-header">
-        <span class="ad-label" id="adHeaderLabel">// SPONSORED TRANSMISSION</span>
-        <span class="ad-sub" id="adHeaderSub">SYSTEM SUPPORT FEED</span>
-      </div>
-      <div class="ad-slot-frame">
-        <ins class="adsbygoogle"
-             style="display:block; width:100%; min-height:90px;"
-             data-ad-client="ca-pub-7377571622123574"
-             data-ad-slot="1479330050"
-             data-ad-format="auto"
-             data-full-width-responsive="true"></ins>
-        <script>
-             (adsbygoogle = window.adsbygoogle || []).push({});
-        </script>
-      </div>
-    </aside>
-    -->
-
-    <!-- ============================================================
-         パブリッシャーコンテンツ // ポモドーロ完全攻略アーカイブ
-         Google AdSense 審査規約準拠・平易で親しみやすいオリジナル解説
-         ============================================================ -->
-    <article class="knowledge-archive" id="knowledgeArchive">
+    <!-- 実践ガイド特集カード -->
+    <section class="knowledge-archive" aria-labelledby="featuredGuidesHeading">
       <header class="archive-header">
-        <div class="archive-badge">// KNOWLEDGE ARCHIVE: PROTOCOL-01</div>
-        <h2 class="archive-title">ポモドーロ・テクニックのしくみと、深く集中するためのガイド</h2>
+        <div class="archive-badge">// DEEP FOCUS LIBRARY</div>
+        <h2 class="archive-title" id="featuredGuidesHeading">集中力と生産性を最大化する実践ガイド記事</h2>
         <p class="archive-lead">
-          「CYBER_CHRONO（サイバー・クロノ）」は、世界中で使われている時間の使い方「ポモドーロ・テクニック」を、近未来のコックピットのようなデザインで形にしたタイマーです。なぜ「25分集中して、5分休む」をくり返すだけで、勉強や仕事が驚くほどはかどるのか、その理由と上手な使い方をやさしく解説します。
+          タイマーを使うだけでなく、「なぜ集中が途切れるのか」「どうやって脳の疲労を回復させるか」を科学的に理解することで、1日の成果は劇的に変わります。目的別の専門ガイドをご覧ください。
         </p>
       </header>
 
-      <!-- セクション 1: 基礎と原理 -->
+      <div class="guide-grid">
+        <a href="guide-pomodoro-science.html" class="guide-card">
+          <div>
+            <div class="guide-card-meta">GUIDE 01 // NEUROSCIENCE</div>
+            <h3 class="guide-card-title">ポモドーロ・テクニックの脳科学と心理学：なぜ25分＋5分が効くのか</h3>
+            <p class="guide-card-desc">前頭前野のエネルギー消費、ウルトラディアンリズム、ツァイガルニク効果、DMN（デフォルト・モード・ネットワーク）の働きから集中持続のメカニズムを詳解します。</p>
+          </div>
+          <span class="guide-card-link">記事を読む &gt;&gt;</span>
+        </a>
+
+        <a href="guide-deep-work.html" class="guide-card">
+          <div>
+            <div class="guide-card-meta">GUIDE 02 // ENVIRONMENT</div>
+            <h3 class="guide-card-title">注意残留（Attention Residue）を防ぎ「ディープワーク」に入る環境設計</h3>
+            <p class="guide-card-desc">通知を1回見るだけで23分の集中が失われる理由と、スマホ遮断・シングルタスク設計・BGM選定による没入環境の作り方を解説します。</p>
+          </div>
+          <span class="guide-card-link">記事を読む &gt;&gt;</span>
+        </a>
+
+        <a href="guide-break-recovery.html" class="guide-card">
+          <div>
+            <div class="guide-card-meta">GUIDE 03 // RECOVERY</div>
+            <h3 class="guide-card-title">脳疲労をリセットする「戦略的5分休憩・15分長休憩」完全マニュアル</h3>
+            <p class="guide-card-desc">休憩中のSNS閲覧が逆効果になる理由を解明し、視覚疲労を癒やす20-20-20ルールや自律神経を整える呼吸法など具体的な回復ルーティンを紹介します。</p>
+          </div>
+          <span class="guide-card-link">記事を読む &gt;&gt;</span>
+        </a>
+
+        <a href="guide-study-work-presets.html" class="guide-card">
+          <div>
+            <div class="guide-card-meta">GUIDE 04 // WORKFLOW</div>
+            <h3 class="guide-card-title">目的別ポモドーロ時間設計｜25/5・50/10・15/3の使い分け実践法</h3>
+            <p class="guide-card-desc">受験勉強、プログラミング、執筆、事務作業などタスクの性質ごとに最適な時間プリセットと、1日の実践スケジュール例をまとめました。</p>
+          </div>
+          <span class="guide-card-link">記事を読む &gt;&gt;</span>
+        </a>
+      </div>
+
+      <div style="text-align: center; margin-top: 18px;">
+        <a href="guides.html" class="cta-btn">すべてのガイド記事一覧を見る &gt;&gt;</a>
+      </div>
+    </section>
+
+    <!-- パブリッシャーコンテンツ // クイックスタート＆FAQ -->
+    <article class="knowledge-archive" id="knowledgeArchive">
+      <header class="archive-header">
+        <div class="archive-badge">// KNOWLEDGE ARCHIVE: QUICK START</div>
+        <h2 class="archive-title">CYBER_CHRONO の基本操作とポモドーロ実践ステップ</h2>
+        <p class="archive-lead">
+          「CYBER_CHRONO（サイバー・クロノ）」は、アカウント登録不要・完全無料でブラウザからすぐ使えるポモドーロ・タイマーです。初めての方でも迷わず集中モードに入れる4つの基本ステップをご紹介します。
+        </p>
+      </header>
+
       <section class="archive-section">
-        <h3 class="section-title">01 // ポモドーロ・テクニックってどんなもの？</h3>
-        <p>
-          ポモドーロ・テクニックは、1980年代にイタリアの作家フランチェスコ・シリロさんが考え出した、時間をじょうずに使うための方法です。「ポモドーロ」はイタリア語で「トマト」という意味で、シリロさんが学生のころに使っていた、トマトの形をしたキッチンタイマーからこの名前がつきました。
-        </p>
-        <p>
-          やり方はとてもシンプルで、だれでも今すぐ始めることができます：
-        </p>
+        <h3 class="section-title">01 // 4ステップで始める集中ルーティン</h3>
         <ul class="archive-list">
-          <li><strong>25分間、ひとつのことだけに集中する（1ポモドーロ）:</strong> スマホを見たり別のことをしたりせず、目の前のやることだけに気持ちを向けます。</li>
-          <li><strong>5分間、しっかり休む:</strong> タイマーが鳴ったら作業をパッとやめて、頭と体をリラックスさせます。</li>
-          <li><strong>4回くり返したら、長めに休む:</strong> 「25分作業＋5分休憩」を4回（合計2時間）終えたら、15分〜30分ほど長めの休憩をとってゆっくり息抜きをします。</li>
+          <li><strong>ステップ1（目標を1つだけ入力）：</strong>「TARGET MISSION」欄に、今回のセッションで終わらせる具体的な作業（例：「英語長文1題の構文解析」「企画書の構成案作成」）を記入します。</li>
+          <li><strong>ステップ2（プリセットを選ぶ）：</strong>基本の「25/5 STANDARD」、深い思考作業向けの「50/10 DEEP WORK」、やる気が出ない時の導入に最適な「15/3 SPRINT」から選択します。</li>
+          <li><strong>ステップ3（タイマーを起動して単一作業に没頭）：</strong>「INITIALIZE」ボタンまたはキーボードのスペースキーで開始。タイマーが鳴るまでは通知や別タブを見ずに目の前の作業だけに集中します。</li>
+          <li><strong>ステップ4（4回完走ごとに長休憩）：</strong>完了したセッションは自動で「COMPLETED MISSION LOG」に記録され、4サイクル達成時には自動的に長休憩（LONG REST）へ切り替わります。</li>
         </ul>
       </section>
 
-      <!-- セクション 2: なぜ25分＋5分なのか（脳科学的根拠） -->
       <section class="archive-section">
-        <h3 class="section-title">02 // なぜ「25分＋5分」だと集中が続くの？</h3>
-        <p>
-          人の脳は、長い時間ずっと同じペースで集中し続けることができません。
-        </p>
-        <p>
-          私たちの体には約90分のリズム（体内時計の波）があるといわれていますが、本当に深く集中できる時間は、実は<strong>20分〜30分くらいが限界</strong>だということが脳の研究でもわかっています。
-        </p>
-        <div class="archive-callout">
-          <div class="callout-label">// 脳が疲れてしまうしくみ:</div>
-          <p>
-            休みなしで作業を続けると、物事を考えたり判断したりする脳の前の部分（前頭葉）がエネルギー切れを起こしてしまいます。そこで「25分経ったら、途中で必ず5分休む」というリズムをつくることで、脳の疲れを防ぎ、1日中ずっと高い集中力を保てるようになるのです。
-          </p>
-        </div>
-      </section>
-
-      <!-- セクション 3: CYBER_CHRONOの機能と活用法 -->
-      <section class="archive-section">
-        <h3 class="section-title">03 // CYBER_CHRONO を使って上手に集中するコツ</h3>
-        <p>
-          このタイマーには、気持ちよく集中を続けるための便利な仕組みがたくさん詰まっています：
-        </p>
-        <div class="feature-grid">
-          <div class="feature-card">
-            <h4 class="card-title">TARGET MISSION（やることを1つに決める）</h4>
-            <p>タイマーの上の枠に、この25分で終わらせたい「たったひとつの作業」を書いておきます。やることが常に目に入ると、ネットサーフィンやスマホについ手が伸びてしまうのを防ぐことができます。</p>
-          </div>
-          <div class="feature-card">
-            <h4 class="card-title">まあるい光のタイマーリング</h4>
-            <p>時間が減っていくようすが、光の輪のメーターでひと目でわかります。数字だけを見るよりも「あとどれくらい時間があるか」が感覚的につかめるので、ダラダラせずに自然と作業スピードが上がります。</p>
-          </div>
-          <div class="feature-card">
-            <h4 class="card-title">セッションカウンター（がんばった回数の記録）</h4>
-            <p>25分が終わるたびに、数字と光るマークが増えていきます。自分がどれだけ積み上げてきたかがパッと見てわかるので、達成感がわいて「次もがんばろう！」というやる気が続きます。</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- セクション 4: 理想的な5分休憩の過ごし方 -->
-      <section class="archive-section">
-        <h3 class="section-title">04 // 脳がしっかり休まる「上手な5分休憩」の過ごし方</h3>
-        <p>
-          ポモドーロ・テクニックで一番大切なのは、実は<strong>「休憩の過ごし方」</strong>です。5分のあいだ脳をしっかり休ませると、頭の中が整理され、新しいアイデアもひらめきやすくなります。
-        </p>
-        <div class="dos-and-donts">
-          <div class="box dos">
-            <div class="box-title">✔ おすすめの過ごし方（頭がスッキリ！）</div>
-            <ul>
-              <li>席から立ち上がって、体を軽く伸ばしたり背伸びをする</li>
-              <li>窓の外や遠くの景色をぼんやり眺める（目のつかれをやわらげる）</li>
-              <li>お水を1杯ゆっくり飲む</li>
-              <li>目を閉じて、深呼吸（4秒吸って、8秒かけてゆっくり吐く）をする</li>
-            </ul>
-          </div>
-          <div class="box donts">
-            <div class="box-title">✖ やってはいけない過ごし方（逆に疲れちゃう…）</div>
-            <ul>
-              <li>スマホでSNSやネットニュースを見る（頭に新しい情報が入って休まらない）</li>
-              <li>動画や短い動画（ショート動画）を見る（脳が興奮して作業に戻れなくなる）</li>
-              <li>仕事のメールやメッセージを返す（別のことを考えて頭が疲れてしまう）</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- セクション 5: FAQ（よくある質問） -->
-      <section class="archive-section">
-        <h3 class="section-title">05 // よくある質問（困ったときは？）</h3>
+        <h3 class="section-title">02 // よくある質問（FAQ）</h3>
         <div class="faq-list">
           <div class="faq-item">
             <div class="faq-q">Q. 25分経ったとき、作業がキリの悪いところだったらどうする？</div>
             <div class="faq-a">
-              A. キリが悪くても、タイマーが鳴ったら思い切って作業を止めましょう！人は「中途半端なところで止められたことほど、続きが気になる」という性質（ツァイガルニク効果）を持っています。あえて途中でやめておくことで、休憩が終わったあと「早く続きがやりたい！」と、すぐに作業へ戻ることができます。
+              A. キリが悪くても、タイマーが鳴ったら一度区切って休憩に入りましょう。心理学で「ツァイガルニク効果」と呼ばれる通り、あえて途中で止めた作業のほうが休憩後にスムーズに再開でき、結果的に1日全体の生産性が高まります。
             </div>
           </div>
           <div class="faq-item">
-            <div class="faq-q">Q. 25分経つ前にやることが終わっちゃったら？</div>
+            <div class="faq-q">Q. 入力したタスク名や完了履歴は外部に送信されますか？</div>
             <div class="faq-a">
-              A. あまった時間は、いまやったことの見直しをしたり、次にやることをメモしたりして過ごしましょう。途中でタイマーを止めずに25分を使い切るほうが、集中するリズムを崩さずに続けられます。
+              A. いいえ。すべての記録はお使いのブラウザ内のローカルストレージ（LocalStorage）にのみ保存され、外部サーバーへ送信されることは一切ありません。いつでも「CLEAR LOG」ボタンで消去できます。
             </div>
           </div>
           <div class="faq-item">
-            <div class="faq-q">Q. 途中で急な電話や用事が入ったら？</div>
+            <div class="faq-q">Q. プログラミングや過去問演習など、25分では短く感じるときは？</div>
             <div class="faq-a">
-              A. 1〜2分ですぐ終わることなら、パッと済ませて作業に戻って大丈夫です。時間がかかりそうなときは、一度タイマーをやり直して、用事が終わってから新しくスタートするのがおすすめです。
+              A. プリセットバーの「50/10 DEEP WORK」をお試しください。50分の深い集中と10分の十分な休憩を組み合わせることで、思考の立ち上げコストが大きい作業でもフロー状態を維持しやすくなります。
             </div>
           </div>
         </div>
       </section>
 
-      <!-- セクション 6: 運営情報・クレジット -->
-      <footer class="archive-footer">
+      <footer class="site-footer-bar">
         <div class="footer-meta">
-          <span>TOOL: CYBER_CHRONO v2.5</span>
-          <span>DEV: QUANTUM FOCUS LAB</span>
-          <span>PROTOCOL: POMODORO TECHNIQUE STANDARD</span>
+          <span>TOOL: CYBER_CHRONO v3.0</span>
+          <span>DEV: CYBER_CHRONO PROJECT</span>
+          <span>PROTOCOL: POMODORO TECHNIQUE</span>
         </div>
-        <div style="margin: 15px 0; display: flex; gap: 20px; justify-content: center; font-size: 0.85rem;">
-          <a href="index.html" style="color: var(--work-color); text-decoration: none;">[TIMER HOME]</a>
-          <a href="about.html" style="color: var(--work-color); text-decoration: none;">[ABOUT US]</a>
-          <a href="privacy.html" style="color: var(--work-color); text-decoration: none;">[PRIVACY POLICY]</a>
+        <div class="site-footer-links">
+          <a href="index.html">TIMER HOME</a>
+          <a href="guides.html">FOCUS GUIDES</a>
+          <a href="about.html">ABOUT US</a>
+          <a href="contact.html">CONTACT</a>
+          <a href="privacy.html">PRIVACY POLICY</a>
         </div>
         <p class="disclaimer">
-          ※ このタイマーと解説は、勉強や仕事、調べものや創作活動などをより快適に進めるために、完全無料で公開しています。集中しやすい時間や休憩の取り方には個人差がありますので、ご自身の体調に合わせて心地よいペースでご活用ください。
+          &copy; 2026 CYBER_CHRONO Project. 本ツールおよび掲載記事は学習・業務の効率化を支援する目的で無料公開しています。体調や作業内容に合わせて無理のないペースでご活用ください。
         </p>
       </footer>
     </article>
-  </div>
-
-  <!-- ============================================================
-       プライバシーポリシー モーダル（AdSense審査必須要件）
-       ============================================================ -->
-  <div class="modal-overlay" id="privacyModal" aria-hidden="true">
-    <div class="modal-container">
-      <div class="modal-header">
-        <h2 class="modal-title">// PRIVACY POLICY & AD DISCLOSURE</h2>
-        <button class="modal-close-btn" id="modalCloseBtn" aria-label="Close Modal">&times;</button>
-      </div>
-      <div class="modal-body">
-        <h3>1. 広告の配信について（Google AdSense）</h3>
-        <p>
-          当サイト（CYBER_CHRONO）では、第三者配信の広告サービス「Google AdSense（グーグルアドセンス）」を利用して広告を掲載しています。
-        </p>
-        <p>
-          Googleなどの第三者広告配信事業者は、ユーザーの興味に応じたパーソナライズ広告を表示するために、当サイトや他のウェブサイトへのアクセス情報（Cookie）を使用することがあります。このCookieには、氏名、住所、メールアドレス、電話番号などの個人を特定する情報は含まれません。
-        </p>
-
-        <h3>2. Cookie（クッキー）の無効化について</h3>
-        <p>
-          ユーザーは、Googleの広告設定ページ（<a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>）にて、パーソナライズ広告に使われる Cookie を無効にすることができます。
-        </p>
-        <p>
-          また、お使いのブラウザの設定を変更することで、Cookieの送受信を拒否することも可能です。
-        </p>
-
-        <h3>3. ローカルストレージ（LocalStorage）の使用</h3>
-        <p>
-          当サイトは、ユーザーの利便性向上（タイマーのセッション完了数、入力中のミッション目標、音量設定、自動切り替え設定の保存）を目的として、ブラウザのローカルストレージ機能を利用しています。このデータはすべてお使いの端末内にのみ保存され、外部サーバーへ送信されることはありません。
-        </p>
-
-        <h3>4. お問い合わせ</h3>
-        <p>
-          本ポリシーに関するお問い合わせは、サイト管理者の連絡先までお願いいたします。
-        </p>
-      </div>
-      <div class="modal-footer">
-        <button class="cyber-btn" id="modalConfirmBtn">
-          <span class="btn-text">ACKNOWLEDGE // CLOSE</span>
-        </button>
-      </div>
-    </div>
   </div>
 
   <script src="app.js"></script>

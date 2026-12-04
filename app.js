@@ -1,34 +1,52 @@
 /**
- * CYBER_CHRONO // TECHNO POMODORO ENGINE
- * Web Audio API Synth, State Management & AdSense / Privacy Modal Support
+ * CYBER_CHRONO // TECHNO POMODORO ENGINE v3.0
+ * Multi-Preset Timer (25/5, 50/10, 15/3), Long Break, Mission Log & Web Audio API Synth
  */
 
 (function () {
   'use strict';
 
-  // --- 定数 ---
-  const WORK_TIME_DEFAULT = 25 * 60; // 25分
-  const BREAK_TIME_DEFAULT = 5 * 60;  // 5分
-  const WORK_TIME_TEST = 10;         // テスト用 10秒
-  const BREAK_TIME_TEST = 5;          // テスト用 5秒
+  // --- プリセット定義（秒単位） ---
+  const PRESETS = {
+    standard: {
+      label: '25/5',
+      work: 25 * 60,
+      shortBreak: 5 * 60,
+      longBreak: 15 * 60
+    },
+    deep: {
+      label: '50/10',
+      work: 50 * 60,
+      shortBreak: 10 * 60,
+      longBreak: 20 * 60
+    },
+    sprint: {
+      label: '15/3',
+      work: 15 * 60,
+      shortBreak: 3 * 60,
+      longBreak: 10 * 60
+    }
+  };
 
   const CIRCLE_RADIUS = 140;
-  const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS; // ≈ 879.64
+  const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS;
 
   // --- 状態変数 ---
-  let mode = 'work'; // 'work' | 'break'
+  let currentPresetKey = 'standard';
+  let mode = 'work'; // 'work' | 'break' | 'longBreak'
   let isRunning = false;
   let timerInterval = null;
-  let testMode = false;
 
-  let workDuration = WORK_TIME_DEFAULT;
-  let breakDuration = BREAK_TIME_DEFAULT;
+  let workDuration = PRESETS.standard.work;
+  let breakDuration = PRESETS.standard.shortBreak;
+  let longBreakDuration = PRESETS.standard.longBreak;
   let totalDuration = workDuration;
   let timeLeft = workDuration;
 
   let sessionCount = 0;
   let soundEnabled = true;
-  let autoSwitch = true; // デフォルトで自動シーケンスON（25分作業後、自動で5分休憩開始）
+  let autoSwitch = true;
+  let missionLogs = [];
 
   // --- DOM要素 ---
   const body = document.body;
@@ -36,8 +54,13 @@
   const missionInput = document.getElementById('missionInput');
   const missionClearBtn = document.getElementById('missionClearBtn');
 
+  const presetButtons = document.querySelectorAll('.preset-btn');
   const modeWorkBtn = document.getElementById('modeWorkBtn');
   const modeBreakBtn = document.getElementById('modeBreakBtn');
+  const modeLongBreakBtn = document.getElementById('modeLongBreakBtn');
+  const workTabLabel = document.getElementById('workTabLabel');
+  const breakTabLabel = document.getElementById('breakTabLabel');
+  const longBreakTabLabel = document.getElementById('longBreakTabLabel');
 
   const progressCircle = document.getElementById('progressCircle');
   const modeCaption = document.getElementById('modeCaption');
@@ -57,19 +80,9 @@
   const soundStatusText = document.getElementById('soundStatusText');
   const autoSwitchToggleBtn = document.getElementById('autoSwitchToggleBtn');
   const autoSwitchStatusText = document.getElementById('autoSwitchStatusText');
-  const quickTestBtn = document.getElementById('quickTestBtn');
-  const testModeStatusText = document.getElementById('testModeStatusText');
 
-  // 広告要素
-  const adContainer = document.getElementById('adContainer');
-  const adHeaderLabel = document.getElementById('adHeaderLabel');
-  const adHeaderSub = document.getElementById('adHeaderSub');
-
-  // プライバシーモーダル要素
-  const privacyBtn = document.getElementById('privacyBtn');
-  const privacyModal = document.getElementById('privacyModal');
-  const modalCloseBtn = document.getElementById('modalCloseBtn');
-  const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+  const missionLogList = document.getElementById('missionLogList');
+  const clearLogBtn = document.getElementById('clearLogBtn');
 
   // --- Web Audio API シンセサイザー ---
   let audioCtx = null;
@@ -86,7 +99,6 @@
     }
   }
 
-  // SFクリック音
   function playClickSound() {
     if (!soundEnabled || !audioCtx) return;
     try {
@@ -104,11 +116,10 @@
     } catch (e) {}
   }
 
-  // 起動・スタート音（サイバーアルペジオ）
   function playStartSound() {
     if (!soundEnabled || !audioCtx) return;
     try {
-      const notes = [440, 554.37, 659.25, 880]; // A4, C#5, E5, A5
+      const notes = [440, 554.37, 659.25, 880];
       notes.forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -124,53 +135,42 @@
     } catch (e) {}
   }
 
-  // 一時停止音
   function playPauseSound() {
     if (!soundEnabled || !audioCtx) return;
     try {
-      const notes = [659.25, 440];
-      notes.forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.08);
-        gain.gain.setValueAtTime(0.12, audioCtx.currentTime + idx * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.08 + 0.15);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + idx * 0.08);
-        osc.stop(audioCtx.currentTime + idx * 0.08 + 0.16);
-      });
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.15);
     } catch (e) {}
   }
 
-  // 作業完了ファンファーレ（サイバー調）
   function playWorkCompleteSound() {
     if (!soundEnabled || !audioCtx) return;
     try {
-      const chords = [
-        { freq: 523.25, time: 0 },    // C5
-        { freq: 659.25, time: 0.12 }, // E5
-        { freq: 783.99, time: 0.24 }, // G5
-        { freq: 1046.50, time: 0.36 },// C6
-        { freq: 1318.51, time: 0.52 } // E6
-      ];
-      chords.forEach(note => {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(note.freq, audioCtx.currentTime + note.time);
-        gain.gain.setValueAtTime(0.25, audioCtx.currentTime + note.time);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + note.time + 0.45);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.12);
+        gain.gain.setValueAtTime(0.22, audioCtx.currentTime + idx * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.12 + 0.35);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + note.time);
-        osc.stop(audioCtx.currentTime + note.time + 0.5);
+        osc.start(audioCtx.currentTime + idx * 0.12);
+        osc.stop(audioCtx.currentTime + idx * 0.12 + 0.38);
       });
     } catch (e) {}
   }
 
-  // 休憩完了アラーム（警告＋チャージ音）
   function playBreakCompleteSound() {
     if (!soundEnabled || !audioCtx) return;
     try {
@@ -190,7 +190,7 @@
     } catch (e) {}
   }
 
-  // --- 初期化 & ローカルストレージ復元 ---
+  // --- ローカルストレージ ---
   function loadStoredData() {
     try {
       const savedCount = localStorage.getItem('cyber_session_count');
@@ -204,27 +204,106 @@
       const savedAudio = localStorage.getItem('cyber_audio');
       if (savedAudio !== null) {
         soundEnabled = savedAudio === 'true';
-        updateAudioBtnState();
       }
       const savedAuto = localStorage.getItem('cyber_autoswitch');
       if (savedAuto !== null) {
         autoSwitch = savedAuto === 'true';
-      } else {
-        autoSwitch = true; // 初回デフォルトON
       }
-      updateAutoSwitchBtnState();
+      const savedPreset = localStorage.getItem('cyber_preset');
+      if (savedPreset && PRESETS[savedPreset]) {
+        currentPresetKey = savedPreset;
+      }
+      const savedLogs = localStorage.getItem('cyber_mission_log');
+      if (savedLogs) {
+        const parsed = JSON.parse(savedLogs);
+        if (Array.isArray(parsed)) {
+          missionLogs = parsed.slice(0, 20);
+        }
+      }
     } catch (e) {
-      console.warn('LocalStorage access warning:', e);
+      console.warn('LocalStorage read warning:', e);
     }
+    applyPreset(currentPresetKey, false);
+    updateAudioBtnState();
+    updateAutoSwitchBtnState();
+    renderMissionLogs();
   }
 
   function saveStoredData() {
     try {
       localStorage.setItem('cyber_session_count', sessionCount.toString());
-      localStorage.setItem('cyber_mission', missionInput.value);
+      if (missionInput) localStorage.setItem('cyber_mission', missionInput.value);
       localStorage.setItem('cyber_audio', soundEnabled.toString());
       localStorage.setItem('cyber_autoswitch', autoSwitch.toString());
+      localStorage.setItem('cyber_preset', currentPresetKey);
+      localStorage.setItem('cyber_mission_log', JSON.stringify(missionLogs));
     } catch (e) {}
+  }
+
+  // --- プリセット適用 ---
+  function applyPreset(presetKey, resetCurrent = true) {
+    const preset = PRESETS[presetKey] || PRESETS.standard;
+    currentPresetKey = presetKey;
+    workDuration = preset.work;
+    breakDuration = preset.shortBreak;
+    longBreakDuration = preset.longBreak;
+
+    if (workTabLabel) workTabLabel.textContent = `FOCUS [${Math.round(workDuration / 60)}M]`;
+    if (breakTabLabel) breakTabLabel.textContent = `REST [${Math.round(breakDuration / 60).toString().padStart(2, '0')}M]`;
+    if (longBreakTabLabel) longBreakTabLabel.textContent = `LONG [${Math.round(longBreakDuration / 60)}M]`;
+
+    presetButtons.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.preset === presetKey);
+    });
+
+    if (resetCurrent) {
+      saveStoredData();
+      setMode(mode, true);
+      updateStatus(`PRESET LOADED // ${preset.label}`);
+    }
+  }
+
+  // --- ミッション完了ログ ---
+  function addMissionLog() {
+    const now = new Date();
+    const hh = now.getHours().toString().padStart(2, '0');
+    const mm = now.getMinutes().toString().padStart(2, '0');
+    const missionTitle = (missionInput && missionInput.value.trim()) ? missionInput.value.trim() : 'FOCUS SESSION';
+    const mins = Math.round(workDuration / 60);
+    missionLogs.unshift({
+      time: `${hh}:${mm}`,
+      title: missionTitle,
+      duration: `${mins}M`
+    });
+    if (missionLogs.length > 20) {
+      missionLogs = missionLogs.slice(0, 20);
+    }
+    saveStoredData();
+    renderMissionLogs();
+  }
+
+  function renderMissionLogs() {
+    if (!missionLogList) return;
+    missionLogList.innerHTML = '';
+    if (missionLogs.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'mission-log-empty';
+      li.textContent = '完了したセッションはまだありません。タイマーを完走すると自動で記録されます。';
+      missionLogList.appendChild(li);
+      return;
+    }
+    missionLogs.forEach(item => {
+      const li = document.createElement('li');
+      li.className = 'mission-log-item';
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = `✔ ${item.title}`;
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'mission-log-time';
+      timeSpan.textContent = `[${item.duration}] ${item.time}`;
+      li.appendChild(titleSpan);
+      li.appendChild(timeSpan);
+      missionLogList.appendChild(li);
+    });
   }
 
   // --- 表示の更新 ---
@@ -236,27 +315,29 @@
 
   function updateDisplay() {
     const formatted = formatTime(timeLeft);
-    timeDigits.textContent = formatted;
+    if (timeDigits) timeDigits.textContent = formatted;
 
-    // 円形プログレスバーの更新
-    const progressRatio = totalDuration > 0 ? (timeLeft / totalDuration) : 0;
-    const offset = CIRCLE_CIRCUMFERENCE * (1 - progressRatio);
-    progressCircle.style.strokeDasharray = CIRCLE_CIRCUMFERENCE;
-    progressCircle.style.strokeDashoffset = offset;
+    if (progressCircle) {
+      const progressRatio = totalDuration > 0 ? (timeLeft / totalDuration) : 0;
+      const offset = CIRCLE_CIRCUMFERENCE * (1 - progressRatio);
+      progressCircle.style.strokeDasharray = CIRCLE_CIRCUMFERENCE;
+      progressCircle.style.strokeDashoffset = offset;
+      if (percentDisplay) {
+        percentDisplay.textContent = `${Math.round(progressRatio * 100)}% REMAINING`;
+      }
+    }
 
-    const percent = Math.round(progressRatio * 100);
-    percentDisplay.textContent = `${percent}% REMAINING`;
-
-    // セッションカウント表示
-    sessionCountEl.textContent = sessionCount.toString().padStart(2, '0');
+    if (sessionCountEl) {
+      sessionCountEl.textContent = sessionCount.toString().padStart(2, '0');
+    }
     renderSessionDots();
 
-    // ブラウザタブタイトル
-    const modeLabel = mode === 'work' ? 'WORK' : 'REST';
+    const modeLabel = mode === 'work' ? 'WORK' : (mode === 'longBreak' ? 'LONG REST' : 'REST');
     document.title = `[${formatted}] ${modeLabel} // CYBER_CHRONO`;
   }
 
   function renderSessionDots() {
+    if (!sessionDotsEl) return;
     sessionDotsEl.innerHTML = '';
     const currentCycleSlot = sessionCount % 4;
     for (let i = 0; i < 4; i++) {
@@ -270,67 +351,49 @@
   }
 
   function updateStatus(text) {
-    statusText.textContent = text;
+    if (statusText) statusText.textContent = text;
   }
 
   function updateAudioBtnState() {
-    if (soundEnabled) {
-      soundToggleBtn.classList.add('active');
-      soundStatusText.textContent = 'ON';
-    } else {
-      soundToggleBtn.classList.remove('active');
-      soundStatusText.textContent = 'MUTED';
-    }
+    if (!soundToggleBtn || !soundStatusText) return;
+    soundToggleBtn.classList.toggle('active', soundEnabled);
+    soundStatusText.textContent = soundEnabled ? 'ON' : 'MUTED';
   }
 
   function updateAutoSwitchBtnState() {
-    if (autoSwitch) {
-      autoSwitchToggleBtn.classList.add('active');
-      autoSwitchStatusText.textContent = 'ON';
-    } else {
-      autoSwitchToggleBtn.classList.remove('active');
-      autoSwitchStatusText.textContent = 'OFF';
-    }
-  }
-
-  // --- 広告エリアの休憩時強調表示制御 ---
-  function updateAdState(isBreak) {
-    if (!adContainer) return;
-    if (isBreak) {
-      adContainer.classList.add('break-active');
-      if (adHeaderLabel) adHeaderLabel.textContent = '// BREAK PROTOCOL // RECOMMENDED SPONSOR';
-      if (adHeaderSub) adHeaderSub.textContent = 'RELAX & DISCOVER';
-    } else {
-      adContainer.classList.remove('break-active');
-      if (adHeaderLabel) adHeaderLabel.textContent = '// SPONSORED TRANSMISSION';
-      if (adHeaderSub) adHeaderSub.textContent = 'SYSTEM SUPPORT FEED';
-    }
+    if (!autoSwitchToggleBtn || !autoSwitchStatusText) return;
+    autoSwitchToggleBtn.classList.toggle('active', autoSwitch);
+    autoSwitchStatusText.textContent = autoSwitch ? 'ON' : 'OFF';
   }
 
   // --- モード切替 ---
   function setMode(newMode, resetTimer = true) {
     mode = newMode;
+    if (modeWorkBtn) modeWorkBtn.classList.toggle('active', mode === 'work');
+    if (modeBreakBtn) modeBreakBtn.classList.toggle('active', mode === 'break');
+    if (modeLongBreakBtn) modeLongBreakBtn.classList.toggle('active', mode === 'longBreak');
+
     if (mode === 'work') {
       body.classList.remove('mode-break');
       body.classList.add('mode-work');
-      modeWorkBtn.classList.add('active');
-      modeBreakBtn.classList.remove('active');
-      modeCaption.textContent = 'PHASE: WORK FOCUS';
+      if (modeCaption) modeCaption.textContent = 'PHASE: WORK FOCUS';
       totalDuration = workDuration;
-      updateAdState(false);
+    } else if (mode === 'longBreak') {
+      body.classList.remove('mode-work');
+      body.classList.add('mode-break');
+      if (modeCaption) modeCaption.textContent = 'PHASE: DEEP RECOVERY';
+      totalDuration = longBreakDuration;
     } else {
       body.classList.remove('mode-work');
       body.classList.add('mode-break');
-      modeWorkBtn.classList.remove('active');
-      modeBreakBtn.classList.add('active');
-      modeCaption.textContent = 'PHASE: REST INTERVAL';
+      if (modeCaption) modeCaption.textContent = 'PHASE: REST INTERVAL';
       totalDuration = breakDuration;
-      updateAdState(true);
     }
 
     if (resetTimer) {
       pauseTimer();
       timeLeft = totalDuration;
+      if (startPauseText) startPauseText.textContent = 'INITIALIZE';
       updateDisplay();
       updateStatus('ONLINE // READY');
     }
@@ -342,8 +405,8 @@
     if (isRunning) return;
 
     isRunning = true;
-    startPauseBtn.classList.add('running');
-    startPauseText.textContent = 'HALT';
+    if (startPauseBtn) startPauseBtn.classList.add('running');
+    if (startPauseText) startPauseText.textContent = 'HALT';
     updateStatus(mode === 'work' ? 'ENGAGED // FOCUS' : 'ENGAGED // REST');
     playStartSound();
 
@@ -359,8 +422,8 @@
         clearInterval(timerInterval);
         timerInterval = null;
         isRunning = false;
-        startPauseBtn.classList.remove('running');
-        startPauseText.textContent = 'INITIALIZE';
+        if (startPauseBtn) startPauseBtn.classList.remove('running');
+        if (startPauseText) startPauseText.textContent = 'INITIALIZE';
         handleTimerCompletion();
       }
     }, 250);
@@ -371,8 +434,8 @@
     clearInterval(timerInterval);
     timerInterval = null;
     isRunning = false;
-    startPauseBtn.classList.remove('running');
-    startPauseText.textContent = 'RESUME';
+    if (startPauseBtn) startPauseBtn.classList.remove('running');
+    if (startPauseText) startPauseText.textContent = 'RESUME';
     updateStatus('PAUSED // STANDBY');
     playPauseSound();
   }
@@ -392,7 +455,7 @@
     playClickSound();
     pauseTimer();
     timeLeft = totalDuration;
-    startPauseText.textContent = 'INITIALIZE';
+    if (startPauseText) startPauseText.textContent = 'INITIALIZE';
     updateDisplay();
     updateStatus('REBOOTED // READY');
   }
@@ -412,44 +475,34 @@
   function handleTimerCompletion() {
     if (mode === 'work') {
       sessionCount++;
-      saveStoredData();
+      addMissionLog();
       updateDisplay();
       playWorkCompleteSound();
-      updateStatus('FOCUS COMPLETE // AUTO-INITIATING BREAK');
 
-      sendNotification('MISSION ACCOMPLISHED', 'Work session complete! 5-minute break initiated.');
+      const nextBreakMode = (sessionCount % 4 === 0) ? 'longBreak' : 'break';
+      const breakMins = Math.round((nextBreakMode === 'longBreak' ? longBreakDuration : breakDuration) / 60);
+      updateStatus(nextBreakMode === 'longBreak'
+        ? '4 SESSIONS COMPLETE // LONG REST READY'
+        : 'FOCUS COMPLETE // BREAK INITIATING');
 
-      // 広告エリアを休憩モードとして強調出現！
-      updateAdState(true);
+      sendNotification('MISSION ACCOMPLISHED', `集中セッションが完了しました！${breakMins}分間の休憩に入りましょう。`);
 
-      // 1.2秒の完了ファンファーレ余韻後、自動的に5分休憩タイマーを開始
       setTimeout(() => {
-        setMode('break', true);
-        startTimer();
+        setMode(nextBreakMode, true);
+        if (autoSwitch) startTimer();
       }, 1200);
     } else {
-      // 休憩完了
       playBreakCompleteSound();
       updateStatus('REST COMPLETE // READY FOR NEXT MISSION');
-      sendNotification('SYSTEM RECHARGED', 'Break session ended. Ready to resume next focus mission?');
+      sendNotification('SYSTEM RECHARGED', '休憩が終了しました。次の集中セッションを始めましょう。');
 
-      // 広告を通常表示に戻す
-      updateAdState(false);
-
-      if (autoSwitch) {
-        setTimeout(() => {
-          setMode('work', true);
-          startTimer();
-        }, 1500);
-      } else {
-        setTimeout(() => {
-          setMode('work', true);
-        }, 2000);
-      }
+      setTimeout(() => {
+        setMode('work', true);
+        if (autoSwitch) startTimer();
+      }, 1500);
     }
   }
 
-  // デスクトップ通知サポート
   function requestNotificationPermission() {
     if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission();
@@ -464,121 +517,101 @@
     }
   }
 
-  // --- プライバシーポリシー モーダル制御 ---
-  function openPrivacyModal() {
-    initAudio();
-    playClickSound();
-    privacyModal.classList.add('open');
-    privacyModal.setAttribute('aria-hidden', 'false');
+  // --- イベントリスナー ---
+  if (startPauseBtn) startPauseBtn.addEventListener('click', toggleStartPause);
+  if (resetTimerBtn) resetTimerBtn.addEventListener('click', resetCurrentTimer);
+  if (skipBtn) skipBtn.addEventListener('click', skipPhase);
+
+  presetButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      initAudio();
+      playClickSound();
+      applyPreset(btn.dataset.preset, true);
+    });
+  });
+
+  if (modeWorkBtn) {
+    modeWorkBtn.addEventListener('click', () => {
+      initAudio();
+      playClickSound();
+      setMode('work', true);
+    });
   }
 
-  function closePrivacyModal() {
-    initAudio();
-    playClickSound();
-    privacyModal.classList.remove('open');
-    privacyModal.setAttribute('aria-hidden', 'true');
+  if (modeBreakBtn) {
+    modeBreakBtn.addEventListener('click', () => {
+      initAudio();
+      playClickSound();
+      setMode('break', true);
+    });
   }
 
-  // --- イベントリスナー設定 ---
-  startPauseBtn.addEventListener('click', toggleStartPause);
-  resetTimerBtn.addEventListener('click', resetCurrentTimer);
-  skipBtn.addEventListener('click', skipPhase);
+  if (modeLongBreakBtn) {
+    modeLongBreakBtn.addEventListener('click', () => {
+      initAudio();
+      playClickSound();
+      setMode('longBreak', true);
+    });
+  }
 
-  modeWorkBtn.addEventListener('click', () => {
-    initAudio();
-    playClickSound();
-    setMode('work', true);
-  });
-
-  modeBreakBtn.addEventListener('click', () => {
-    initAudio();
-    playClickSound();
-    setMode('break', true);
-  });
-
-  resetSessionsBtn.addEventListener('click', () => {
-    initAudio();
-    playClickSound();
-    if (confirm('RESET SESSION COUNTER TO ZERO?')) {
-      sessionCount = 0;
-      saveStoredData();
-      updateDisplay();
-      updateStatus('SESSIONS PURGED // ZEROED');
-    }
-  });
-
-  // サウンド切り替え
-  soundToggleBtn.addEventListener('click', () => {
-    initAudio();
-    soundEnabled = !soundEnabled;
-    updateAudioBtnState();
-    saveStoredData();
-    if (soundEnabled) playClickSound();
-  });
-
-  // 自動シーケンス切り替え
-  autoSwitchToggleBtn.addEventListener('click', () => {
-    initAudio();
-    playClickSound();
-    autoSwitch = !autoSwitch;
-    updateAutoSwitchBtnState();
-    saveStoredData();
-  });
-
-  // テストモード切り替え（10秒作業/5秒休憩）
-  quickTestBtn.addEventListener('click', () => {
-    initAudio();
-    playClickSound();
-    testMode = !testMode;
-    if (testMode) {
-      workDuration = WORK_TIME_TEST;
-      breakDuration = BREAK_TIME_TEST;
-      quickTestBtn.classList.add('active');
-      testModeStatusText.textContent = 'ON (10s/5s)';
-    } else {
-      workDuration = WORK_TIME_DEFAULT;
-      breakDuration = BREAK_TIME_DEFAULT;
-      quickTestBtn.classList.remove('active');
-      testModeStatusText.textContent = 'OFF';
-    }
-    setMode(mode, true);
-  });
-
-  // ミッション入力
-  missionInput.addEventListener('input', () => {
-    saveStoredData();
-  });
-
-  missionClearBtn.addEventListener('click', () => {
-    missionInput.value = '';
-    saveStoredData();
-  });
-
-  // プライバシーモーダルイベント
-  if (privacyBtn) privacyBtn.addEventListener('click', openPrivacyModal);
-  if (modalCloseBtn) modalCloseBtn.addEventListener('click', closePrivacyModal);
-  if (modalConfirmBtn) modalConfirmBtn.addEventListener('click', closePrivacyModal);
-  if (privacyModal) {
-    privacyModal.addEventListener('click', (e) => {
-      if (e.target === privacyModal) {
-        closePrivacyModal();
+  if (resetSessionsBtn) {
+    resetSessionsBtn.addEventListener('click', () => {
+      initAudio();
+      playClickSound();
+      if (confirm('セッション完了カウントを0にリセットしますか？')) {
+        sessionCount = 0;
+        saveStoredData();
+        updateDisplay();
+        updateStatus('SESSIONS PURGED // ZEROED');
       }
     });
   }
 
-  // キーボードショートカット
-  window.addEventListener('keydown', (e) => {
-    // モーダルが開いている時はESCで閉じる
-    if (privacyModal.classList.contains('open')) {
-      if (e.code === 'Escape') {
-        closePrivacyModal();
+  if (clearLogBtn) {
+    clearLogBtn.addEventListener('click', () => {
+      initAudio();
+      playClickSound();
+      if (confirm('完了ミッション履歴をすべて消去しますか？')) {
+        missionLogs = [];
+        saveStoredData();
+        renderMissionLogs();
       }
-      return;
-    }
+    });
+  }
 
-    // 入力欄にフォーカスがある時はショートカット無効
+  if (soundToggleBtn) {
+    soundToggleBtn.addEventListener('click', () => {
+      initAudio();
+      soundEnabled = !soundEnabled;
+      updateAudioBtnState();
+      saveStoredData();
+      if (soundEnabled) playClickSound();
+    });
+  }
+
+  if (autoSwitchToggleBtn) {
+    autoSwitchToggleBtn.addEventListener('click', () => {
+      initAudio();
+      playClickSound();
+      autoSwitch = !autoSwitch;
+      updateAutoSwitchBtnState();
+      saveStoredData();
+    });
+  }
+
+  if (missionInput) {
+    missionInput.addEventListener('input', saveStoredData);
+  }
+
+  if (missionClearBtn && missionInput) {
+    missionClearBtn.addEventListener('click', () => {
+      missionInput.value = '';
+      saveStoredData();
+    });
+  }
+
+  window.addEventListener('keydown', (e) => {
     if (document.activeElement === missionInput) return;
-
     if (e.code === 'Space') {
       e.preventDefault();
       toggleStartPause();
@@ -589,7 +622,6 @@
     }
   });
 
-  // 初回インタラクションでオーディオと通知初期化
   window.addEventListener('click', () => {
     initAudio();
     requestNotificationPermission();

@@ -3,170 +3,112 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>当サイトについて // CYBER_CHRONO</title>
-  
-  <!-- Google Fonts: Orbitron & Share Tech Mono -->
+  <title>当サイトについて・運営者情報 // CYBER_CHRONO</title>
+  <meta name="description" content="CYBER_CHRONO（サイバー・クロノ）の開発背景、設計思想、技術仕様、および運営者情報をご案内します。">
+  <link rel="canonical" href="https://acky-volley.github.io/about.html">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  
-  <!-- Google AdSense 審査・配信コード -->
+
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7377571622123574"
        crossorigin="anonymous"></script>
 
   <link rel="stylesheet" href="style.css">
-  <style>
-    .page-container {
-      width: 100%;
-      max-width: 860px;
-      margin: 40px auto;
-      padding: 30px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-dim);
-      border-radius: 8px;
-      box-shadow: 0 0 25px rgba(0, 243, 255, 0.1);
-      user-select: text;
-    }
-    .page-header {
-      border-bottom: 1px solid var(--border-dim);
-      padding-bottom: 20px;
-      margin-bottom: 25px;
-    }
-    .page-title {
-      font-family: var(--font-display);
-      font-size: 1.8rem;
-      color: var(--work-color);
-      letter-spacing: 2px;
-      margin-bottom: 8px;
-    }
-    .page-sub {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-    .about-content h2 {
-      font-family: var(--font-display);
-      font-size: 1.2rem;
-      color: var(--work-color);
-      margin-top: 30px;
-      margin-bottom: 12px;
-      border-left: 3px solid var(--work-color);
-      padding-left: 10px;
-    }
-    .about-content p {
-      line-height: 1.8;
-      color: #c8dbe6;
-      margin-bottom: 16px;
-      font-size: 0.95rem;
-    }
-    .info-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 20px 0;
-    }
-    .info-table th, .info-table td {
-      border: 1px solid var(--border-dim);
-      padding: 12px 16px;
-      text-align: left;
-      font-size: 0.9rem;
-    }
-    .info-table th {
-      background: rgba(0, 243, 255, 0.08);
-      color: var(--work-color);
-      width: 25%;
-    }
-    .info-table td {
-      color: #c8dbe6;
-    }
-    .back-nav {
-      margin-top: 40px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border-dim);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .nav-link {
-      color: var(--work-color);
-      text-decoration: none;
-      font-family: var(--font-display);
-      font-size: 0.9rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: color 0.2s ease;
-    }
-    .nav-link:hover {
-      color: #ffffff;
-      text-shadow: 0 0 8px var(--work-glow);
-    }
-  </style>
 </head>
 <body class="mode-work">
   <div class="bg-grid"></div>
   <div class="scanlines"></div>
   <div class="vignette"></div>
 
-  <div class="app-wrapper">
+  <div class="page-wrapper">
+    <nav class="site-nav" aria-label="メインナビゲーション">
+      <a href="index.html" class="site-nav-brand">CYBER_CHRONO</a>
+      <div class="site-nav-links">
+        <a href="index.html">TIMER</a>
+        <a href="guides.html">GUIDES</a>
+        <a href="about.html" class="active">ABOUT</a>
+        <a href="contact.html">CONTACT</a>
+        <a href="privacy.html">PRIVACY</a>
+      </div>
+    </nav>
+
     <main class="page-container">
+      <div class="breadcrumb"><a href="index.html">HOME</a> &gt; ABOUT</div>
       <header class="page-header">
-        <h1 class="page-title">// ABOUT THIS SYSTEM</h1>
-        <div class="page-sub">CYBER_CHRONO 開発背景・運営情報・お問い合わせ</div>
+        <div class="page-badge">// ABOUT THIS SYSTEM</div>
+        <h1 class="page-title">CYBER_CHRONO について（開発理念・運営者情報）</h1>
+        <p class="page-sub">
+          受験生・エンジニア・クリエイターのための「深い集中（ディープワーク）」を支援するWebアプリケーション＆科学的生産性メディアです。
+        </p>
       </header>
 
-      <article class="about-content">
-        <h2>1. CYBER_CHRONO とは</h2>
+      <article class="article-body">
+        <h2>1. CYBER_CHRONO の目的と開発背景</h2>
         <p>
-          「CYBER_CHRONO（サイバー・クロノ）」は、認知心理学に基づく時間管理法「ポモドーロ・テクニック」を、SF・サイバーパンクの近未来インターフェースで直感的に実践できるWebアプリケーションです。
+          「CYBER_CHRONO（サイバー・クロノ）」は、認知心理学・脳科学の知見に基づく時間管理法「ポモドーロ・テクニック」を、ブラウザを開くだけで即座に実践できる無料Webツール、および科学的集中力ガイドの総合サイトです。
         </p>
         <p>
-          プログラミング、執筆、学習、クリエイティブワークなど、深い没入感（ディープ・フォーカス）を必要とするあらゆる場面で、作業者の集中力維持と適度な休息のリズムを支援します。
+          従来の高機能タスク管理アプリはアカウント登録や複雑な初期設定が必要であったり、逆に単純なキッチンタイマーでは「何のためにこの25分を使うのか」「どれくらい積み上げたのか」が見えにくいという課題がありました。そこで、<strong>「開いて1秒で目標をセットし、視覚的なHUDリングで没入し、完了履歴で達成感を可視化する」</strong>ことを目標に本システムを開発・公開しています。
         </p>
 
-        <h2>2. 主な設計思想と機能</h2>
-        <ul style="margin-left: 20px; margin-bottom: 20px; color: #c8dbe6; line-height: 1.8;">
-          <li><strong>サイバーHUDゲージ:</strong> 残り時間を円形メーターで視覚化し、時間の経過を直感的に把握。</li>
-          <li><strong>ターゲットミッション設定:</strong> 1つのセッションに1つのタスクを明示し、マルチタスクによる集中力低下を防止。</li>
-          <li><strong>Web Audio API による効果音:</strong> 外部音声ファイルへの依存を排除し、高速かつ軽量な動作を実現。</li>
-          <li><strong>完全クライアントサイド実行:</strong> アカウント作成不要、個人情報の送信なしで即座に利用可能。</li>
+        <h2>2. 主な機能と技術的なこだわり</h2>
+        <ul>
+          <li><strong>目的別3プリセット＆自動長休憩（v3.0）：</strong>標準の「25/5」に加え、深い開発・過去問演習向けの「50/10 DEEP WORK」、着手ハードルを下げる「15/3 SPRINT」を搭載。4セッション完了ごとに長休憩（LONG REST）へ自動で移行します。</li>
+          <li><strong>ターゲットミッション＆完了履歴ログ：</strong>1セッションにつき1つの作業目標を明示し、完走すると自動でローカル履歴へ記録。マルチタスクを防ぎ、日々の努力を可視化します。</li>
+          <li><strong>Web Audio API による純粋シンセ通知音：</strong>外部音声ファイルを読み込まずブラウザ内で効果音をリアルタイム生成するため、軽量かつ高速に動作します。</li>
+          <li><strong>プライバシー最優先のクライアントサイド設計：</strong>アカウント登録は不要です。タイマー設定やタスク履歴はすべてお使いの端末（LocalStorage）にのみ保存され、外部サーバーへ送信されることはありません。</li>
         </ul>
 
         <h2>3. サイト運営者情報</h2>
         <table class="info-table">
           <tr>
             <th>サイト名</th>
-            <td>CYBER_CHRONO // TECHNO POMODORO TIMER</td>
+            <td>CYBER_CHRONO // ポモドーロタイマー＆科学的集中力ガイド</td>
           </tr>
           <tr>
             <th>公開URL</th>
-            <td>https://acky-volley.github.io/</td>
+            <td><a href="https://acky-volley.github.io/">https://acky-volley.github.io/</a></td>
           </tr>
           <tr>
-            <th>運営者・開発者</th>
-            <td>CYBER_CHRONO プロジェクトチーム</td>
+            <th>運営・開発</th>
+            <td>CYBER_CHRONO Project（運営管理：acky-volley）</td>
+          </tr>
+          <tr>
+            <th>提供コンテンツ</th>
+            <td>無料Webポモドーロタイマー、脳科学・心理学に基づく集中力＆時間管理ガイド記事</td>
           </tr>
           <tr>
             <th>利用料金</th>
-            <td>完全無料（誰でも無登録で利用可能）</td>
+            <td>完全無料（アカウント登録不要）</td>
           </tr>
           <tr>
-            <th>ソースコード</th>
-            <td>GitHub Pages にて静的ホスティング</td>
+            <th>お問い合わせ</th>
+            <td><a href="contact.html">お問い合わせページ（専用フォーム・GitHub Issues）</a></td>
           </tr>
         </table>
 
-        <h2>4. お問い合わせ窓口</h2>
+        <h2>4. コンテンツ制作・編集ポリシー</h2>
         <p>
-          当サイトの機能に関するご要望、不具合の報告、その他お問い合わせは、GitHubリポジトリ（acky-volley/acky-volley.github.io）の Issue または管理窓口までご連絡ください。
-        </p>
-        <p>
-          利用者の皆様からのフィードバックを元に、継続的な機能改善と安定した動作環境の提供に努めてまいります。
+          当サイト内の<a href="guides.html">集中力・生産性ガイド記事</a>は、認知心理学・時間管理理論および実際の学習・開発現場での実践知見をもとに、利用者の日々の作業効率改善に役立つオリジナル解説として執筆・保守しています。情報の正確性には万全を期しておりますが、お気づきの点やご要望がございましたら<a href="contact.html">お問い合わせページ</a>よりお気軽にご連絡ください。
         </p>
 
-        <div class="back-nav">
-          <a href="index.html" class="nav-link">&lt;&lt; タイマーに戻る [TIMER TERMINAL]</a>
-          <a href="privacy.html" class="nav-link">プライバシーポリシー [PRIVACY] &gt;&gt;</a>
+        <div class="cta-banner">
+          <p>さっそく集中セッションを始めてみませんか？</p>
+          <a href="index.html" class="cta-btn">タイマーへ戻る &gt;&gt;</a>
         </div>
       </article>
+
+      <footer class="site-footer-bar">
+        <div class="site-footer-links">
+          <a href="index.html">TIMER HOME</a>
+          <a href="guides.html">FOCUS GUIDES</a>
+          <a href="about.html">ABOUT US</a>
+          <a href="contact.html">CONTACT</a>
+          <a href="privacy.html">PRIVACY POLICY</a>
+        </div>
+        <p class="disclaimer">&copy; 2026 CYBER_CHRONO Project. All rights reserved.</p>
+      </footer>
     </main>
   </div>
 </body>
